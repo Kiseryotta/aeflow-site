@@ -1,0 +1,605 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ÆFLOW — Build the Future Flow</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Tenor+Sans&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<!-- EmailJS — замените YOUR_PUBLIC_KEY на свой ключ из emailjs.com -->
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #080808;
+  --white: #f5f3ee;
+  --gold: #c9a96e;
+  --gold-dim: #7a6340;
+  --gray: #2a2a2a;
+  --gray-light: #3d3d3d;
+  --text-muted: #6b6b6b;
+  --text-dim: #444;
+  --border: rgba(201,169,110,0.15);
+  --border-strong: rgba(201,169,110,0.35);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-sans: 'Tenor Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--black); color: var(--white); font-family: var(--font-sans); overflow-x: hidden; cursor: none; }
+
+/* Cursor */
+.cursor { position: fixed; width: 8px; height: 8px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); transition: transform 0.1s ease; }
+.cursor-ring { position: fixed; width: 32px; height: 32px; border: 1px solid rgba(201,169,110,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: all 0.18s ease; }
+
+/* Noise */
+body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1; opacity: 0.4; }
+
+/* ── NAV ── */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.8rem 4rem; transition: all 0.4s ease; }
+nav.scrolled { padding: 1rem 4rem; background: rgba(8,8,8,0.94); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.nav-logo { font-family: var(--font-display); font-size: 2.4rem; font-weight: 400; letter-spacing: 0.15em; color: var(--white); text-decoration: none; line-height: 1; }
+.nav-logo .ae { color: var(--gold); font-style: italic; }
+.nav-links { display: flex; gap: 2.5rem; list-style: none; }
+.nav-links a { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.15em; color: var(--text-muted); text-decoration: none; text-transform: uppercase; transition: color 0.3s; position: relative; }
+.nav-links a::after { content: ''; position: absolute; bottom: -4px; left: 0; width: 0; height: 1px; background: var(--gold); transition: width 0.3s ease; }
+.nav-links a:hover { color: var(--gold); }
+.nav-links a:hover::after { width: 100%; }
+.nav-cta { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--border-strong); padding: 0.65rem 1.5rem; text-decoration: none; transition: all 0.3s ease; }
+.nav-cta:hover { background: var(--gold); color: var(--black); }
+
+/* ── HERO ── */
+#hero { min-height: 100vh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 4rem 6rem; position: relative; overflow: hidden; }
+.hero-bg-lines { position: absolute; inset: 0; background: linear-gradient(to bottom, transparent 60%, var(--black) 100%), repeating-linear-gradient(90deg, rgba(201,169,110,0.025) 0px, rgba(201,169,110,0.025) 1px, transparent 1px, transparent 80px); pointer-events: none; }
+.hero-number { font-family: var(--font-mono); font-size: 0.65rem; color: var(--gold-dim); letter-spacing: 0.2em; margin-bottom: 2rem; opacity: 0; transform: translateY(20px); animation: fadeUp 0.8s 0.2s forwards; }
+.hero-title { font-family: var(--font-display); font-size: clamp(4.5rem, 10vw, 11rem); font-weight: 300; line-height: 0.9; letter-spacing: -0.01em; margin-bottom: 2rem; opacity: 0; animation: fadeUp 1s 0.4s forwards; }
+.hero-title .line2 { display: block; font-style: italic; color: var(--gold); margin-left: 3rem; }
+.hero-subtitle { font-family: var(--font-mono); font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); max-width: 420px; line-height: 1.9; margin-bottom: 3rem; opacity: 0; animation: fadeUp 0.8s 0.6s forwards; }
+.hero-cta { display: flex; gap: 1.5rem; align-items: center; opacity: 0; animation: fadeUp 0.8s 0.8s forwards; }
+.btn-primary { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--black); background: var(--gold); padding: 1rem 2.5rem; text-decoration: none; transition: all 0.3s ease; display: inline-block; }
+.btn-primary:hover { background: var(--white); }
+.btn-ghost { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.3s; }
+.btn-ghost:hover { color: var(--gold); }
+.btn-ghost::after { content: '→'; transition: transform 0.3s; }
+.btn-ghost:hover::after { transform: translateX(4px); }
+.hero-scroll { position: absolute; right: 4rem; bottom: 4rem; display: flex; flex-direction: column; align-items: center; gap: 0.5rem; opacity: 0; animation: fadeUp 0.8s 1.2s forwards; }
+.hero-scroll span { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); writing-mode: vertical-rl; }
+.scroll-line { width: 1px; height: 60px; background: linear-gradient(to bottom, var(--gold), transparent); animation: scrollPulse 2s ease-in-out infinite; }
+
+/* ── MARQUEE ── */
+.marquee-section { border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 1.2rem 0; overflow: hidden; position: relative; z-index: 2; }
+.marquee-track { display: flex; gap: 4rem; animation: marquee 20s linear infinite; white-space: nowrap; }
+.marquee-item { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--text-muted); display: flex; align-items: center; gap: 1.5rem; flex-shrink: 0; }
+.marquee-item::before { content: '✦'; color: var(--gold); font-size: 0.5rem; }
+
+/* ── SECTION BASE ── */
+section { position: relative; z-index: 2; }
+.section-inner { max-width: 1400px; margin: 0 auto; padding: 8rem 4rem; }
+.section-label { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.section-label::before { content: ''; display: inline-block; width: 30px; height: 1px; background: var(--gold); }
+.section-title { font-family: var(--font-display); font-size: clamp(3rem, 5.5vw, 6rem); font-weight: 300; line-height: 1.05; letter-spacing: -0.01em; }
+.section-title em { font-style: italic; color: var(--gold); }
+
+/* ── SERVICES ── */
+#services { background: var(--black); }
+.services-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px; background: var(--border); margin-top: 5rem; border: 1px solid var(--border); }
+.service-card { background: var(--black); padding: 3.5rem; position: relative; overflow: hidden; transition: background 0.4s ease; }
+.service-card::before { content: ''; position: absolute; inset: 0; background: linear-gradient(135deg, rgba(201,169,110,0.05) 0%, transparent 60%); opacity: 0; transition: opacity 0.4s; }
+.service-card:hover { background: #0f0f0f; }
+.service-card:hover::before { opacity: 1; }
+.service-num { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold-dim); margin-bottom: 2rem; }
+.service-icon { font-size: 2rem; margin-bottom: 1.5rem; display: block; color: var(--gold); opacity: 0.5; letter-spacing: 0; }
+.service-name { font-family: var(--font-display); font-size: 2.1rem; font-weight: 300; margin-bottom: 1rem; line-height: 1.1; }
+.service-desc { font-size: 0.82rem; line-height: 1.9; color: var(--text-muted); margin-bottom: 2rem; }
+.service-tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tag { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold-dim); border: 1px solid rgba(201,169,110,0.2); padding: 0.3rem 0.7rem; }
+.service-arrow { position: absolute; bottom: 3.5rem; right: 3.5rem; font-size: 1.2rem; color: var(--border-strong); transition: all 0.3s ease; }
+.service-card:hover .service-arrow { color: var(--gold); transform: translate(4px, -4px); }
+
+/* ── WHY ── */
+#why { background: #060606; }
+.why-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6rem; margin-top: 5rem; align-items: start; }
+.why-left .big-text { font-family: var(--font-display); font-size: clamp(1rem, 1.5vw, 1.3rem); font-weight: 300; line-height: 2; color: #888; border-left: 1px solid var(--border-strong); padding-left: 2rem; }
+.why-left .big-text strong { color: var(--white); font-weight: 400; }
+.why-benefits { display: flex; flex-direction: column; }
+.benefit { padding: 2rem 0; border-bottom: 1px solid var(--border); display: flex; gap: 2rem; align-items: flex-start; transition: all 0.3s ease; }
+.benefit:first-child { border-top: 1px solid var(--border); }
+.benefit:hover { padding-left: 1rem; }
+.benefit-num { font-family: var(--font-mono); font-size: 0.6rem; color: var(--gold); letter-spacing: 0.1em; min-width: 30px; padding-top: 0.2rem; }
+.benefit-content h3 { font-family: var(--font-display); font-size: 1.5rem; font-weight: 300; margin-bottom: 0.5rem; }
+.benefit-content p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.9; }
+
+/* ── STATS ── */
+.stats-bar { background: #0a0a0a; border-top: 1px solid var(--border); border-bottom: 1px solid var(--border); }
+.stats-inner { max-width: 1400px; margin: 0 auto; padding: 4rem; display: grid; grid-template-columns: repeat(4, 1fr); }
+.stat { padding: 2rem; border-right: 1px solid var(--border); text-align: center; }
+.stat:last-child { border-right: none; }
+.stat-num { font-family: var(--font-display); font-size: 3.8rem; font-weight: 300; color: var(--gold); line-height: 1; margin-bottom: 0.6rem; }
+.stat-label { font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); line-height: 1.6; }
+
+/* ── CASES ── */
+#cases { background: var(--black); }
+.cases-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.5rem; margin-top: 5rem; }
+.case-card.empty { border: 1px dashed rgba(201,169,110,0.12); padding: 2.5rem; min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; transition: border-color 0.3s; }
+.case-card.empty:hover { border-color: rgba(201,169,110,0.25); }
+.case-empty-icon { font-size: 2.2rem; margin-bottom: 1rem; color: var(--gold); opacity: 0.18; }
+.case-empty-text { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim); line-height: 1.8; }
+.cases-note { margin-top: 3rem; text-align: center; font-family: var(--font-mono); font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.15em; }
+.cases-note span { color: var(--gold); }
+
+/* ── PROCESS ── */
+#process { background: #060606; }
+.process-steps { display: grid; grid-template-columns: repeat(4, 1fr); margin-top: 5rem; border-left: 1px solid var(--border); }
+.step { padding: 3rem; border-right: 1px solid var(--border); position: relative; overflow: hidden; }
+.step::after { content: attr(data-num); position: absolute; top: 2rem; right: 2rem; font-family: var(--font-display); font-size: 6rem; font-weight: 300; color: rgba(201,169,110,0.04); line-height: 1; pointer-events: none; }
+.step-num { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 1.5rem; }
+.step h3 { font-family: var(--font-display); font-size: 1.7rem; font-weight: 300; margin-bottom: 1rem; }
+.step p { font-size: 0.8rem; color: var(--text-muted); line-height: 1.9; }
+
+/* ── CONTACT ── */
+#contact { background: var(--black); }
+.contact-inner { max-width: 1400px; margin: 0 auto; padding: 8rem 4rem; display: grid; grid-template-columns: 1fr 1fr; gap: 8rem; align-items: start; }
+.contact-left .section-title { margin-bottom: 2rem; }
+.contact-left > p { font-size: 0.85rem; color: var(--text-muted); line-height: 1.9; margin-bottom: 3rem; }
+.contact-links { display: flex; flex-direction: column; gap: 0.8rem; }
+.contact-link { display: flex; align-items: center; gap: 1.5rem; padding: 1.2rem 1.5rem; border: 1px solid var(--border); text-decoration: none; color: var(--white); transition: all 0.3s ease; }
+.contact-link:hover { border-color: var(--border-strong); background: rgba(201,169,110,0.03); padding-left: 2rem; }
+.contact-link-icon { width: 22px; height: 22px; color: var(--gold); opacity: 0.8; flex-shrink: 0; }
+.contact-link-icon svg { width: 100%; height: 100%; fill: currentColor; }
+.contact-link-text { flex: 1; }
+.contact-link-label { font-family: var(--font-mono); font-size: 0.56rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.2rem; }
+.contact-link-value { font-family: var(--font-display); font-size: 1.15rem; font-weight: 300; }
+.contact-link-arrow { color: var(--text-dim); font-size: 0.9rem; transition: transform 0.3s; }
+.contact-link:hover .contact-link-arrow { transform: translateX(4px); color: var(--gold); }
+.contact-form { display: flex; flex-direction: column; gap: 1.4rem; }
+.form-group { display: flex; flex-direction: column; gap: 0.5rem; }
+.form-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-dim); }
+.form-input { background: transparent; border: none; border-bottom: 1px solid var(--gray-light); color: var(--white); font-family: var(--font-sans); font-size: 0.9rem; padding: 0.8rem 0; outline: none; transition: border-color 0.3s; width: 100%; }
+.form-input:focus { border-color: var(--gold); }
+.form-input::placeholder { color: var(--text-dim); font-size: 0.85rem; }
+textarea.form-input { resize: none; min-height: 90px; line-height: 1.7; }
+.form-submit { background: transparent; border: 1px solid var(--border-strong); color: var(--gold); font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.2em; text-transform: uppercase; padding: 1rem 2rem; cursor: none; transition: all 0.3s ease; align-self: flex-start; }
+.form-submit:hover { background: var(--gold); color: var(--black); }
+.form-msg { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.1em; color: var(--gold); margin-top: 0.5rem; display: none; }
+
+/* ── FOOTER ── */
+footer { border-top: 1px solid var(--border); position: relative; z-index: 2; }
+.footer-inner { max-width: 1400px; margin: 0 auto; padding: 2.5rem 4rem; display: flex; align-items: center; justify-content: space-between; }
+.footer-logo { font-family: var(--font-display); font-size: 1.4rem; font-weight: 400; letter-spacing: 0.15em; color: var(--text-muted); }
+.footer-logo span { color: var(--gold); font-style: italic; }
+.footer-copy { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.12em; color: var(--text-dim); }
+.footer-links { display: flex; gap: 2rem; list-style: none; }
+.footer-links a { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); text-decoration: none; transition: color 0.3s; }
+.footer-links a:hover { color: var(--gold); }
+
+/* ── REVEAL ── */
+.reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease, transform 0.8s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+
+/* ── ANIMATIONS ── */
+@keyframes fadeUp { to { opacity: 1; transform: translateY(0); } }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+@keyframes scrollPulse { 0%,100% { opacity: 1; transform: scaleY(1); transform-origin: top; } 50% { opacity: 0.4; transform: scaleY(0.5); transform-origin: top; } }
+
+/* ── MOBILE ── */
+@media (max-width: 900px) {
+  nav { padding: 1.2rem 1.5rem; }
+  nav.scrolled { padding: 0.9rem 1.5rem; }
+  .nav-links { display: none; }
+  #hero { padding: 0 1.5rem 4rem; }
+  .hero-scroll { display: none; }
+  .section-inner { padding: 5rem 1.5rem; }
+  .services-grid, .why-grid, .cases-grid { grid-template-columns: 1fr; }
+  .stats-inner { grid-template-columns: repeat(2,1fr); gap: 0; }
+  .stat:nth-child(2) { border-right: none; }
+  .stat { border-bottom: 1px solid var(--border); }
+  .process-steps { grid-template-columns: 1fr 1fr; }
+  .contact-inner { grid-template-columns: 1fr; gap: 4rem; padding: 5rem 1.5rem; }
+  .footer-inner { flex-direction: column; gap: 1.5rem; text-align: center; padding: 2rem 1.5rem; }
+  .footer-links { justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── NAV ── -->
+<nav id="navbar">
+  <a href="index.html" class="nav-logo"><span class="ae">Æ</span>FLOW</a>
+  <ul class="nav-links">
+    <li><a href="#services">Услуги</a></li>
+    <li><a href="#why">Преимущества</a></li>
+    <li><a href="#cases">Кейсы</a></li>
+    <li><a href="#process">Процесс</a></li>
+    <li><a href="#contact">Контакты</a></li>
+  </ul>
+  <a href="order.html" class="nav-cta">Начать проект</a>
+</nav>
+
+<!-- ── HERO ── -->
+<section id="hero">
+  <div class="hero-bg-lines"></div>
+  <div class="hero-number">ÆFLOW — ЦИФРОВЫЕ РЕШЕНИЯ / 2026</div>
+  <h1 class="hero-title">
+    Build the<br>
+    <span class="line2">Future Flow</span>
+  </h1>
+  <p class="hero-subtitle">
+    Цифровые решения, движущиеся в ритме ваших амбиций.<br>
+    Сайты · Автоматизация · ИИ Агенты · Telegram Боты
+  </p>
+  <div class="hero-cta">
+    <a href="order.html" class="btn-primary">Начать проект</a>
+    <a href="#services" class="btn-ghost">Наши услуги</a>
+  </div>
+  <div class="hero-scroll">
+    <div class="scroll-line"></div>
+    <span>Scroll</span>
+  </div>
+</section>
+
+<!-- ── MARQUEE ── -->
+<div class="marquee-section">
+  <div class="marquee-track">
+    <div class="marquee-item">Разработка сайтов</div>
+    <div class="marquee-item">Telegram Боты</div>
+    <div class="marquee-item">ИИ Автоматизация</div>
+    <div class="marquee-item">Бизнес решения</div>
+    <div class="marquee-item">ИИ Агенты</div>
+    <div class="marquee-item">Мини-приложения</div>
+    <div class="marquee-item">Разработка сайтов</div>
+    <div class="marquee-item">Telegram Боты</div>
+    <div class="marquee-item">ИИ Автоматизация</div>
+    <div class="marquee-item">Бизнес решения</div>
+    <div class="marquee-item">ИИ Агенты</div>
+    <div class="marquee-item">Мини-приложения</div>
+  </div>
+</div>
+
+<!-- ── SERVICES ── -->
+<section id="services">
+  <div class="section-inner">
+    <div class="section-label reveal">Услуги</div>
+    <h2 class="section-title reveal reveal-delay-1">Что мы<br><em>создаём для вас</em></h2>
+    <div class="services-grid">
+      <div class="service-card reveal">
+        <div class="service-num">01</div>
+        <span class="service-icon">◇</span>
+        <h3 class="service-name">Разработка сайтов</h3>
+        <p class="service-desc">Премиальные сайты, которые не просто выглядят красиво — они конвертируют. От лаконичных лендингов до сложных веб-приложений, созданных с точностью и целью. Каждый пиксель и взаимодействие — для роста вашего бренда.</p>
+        <div class="service-tags"><span class="tag">Лендинги</span><span class="tag">Веб-приложения</span><span class="tag">E-commerce</span><span class="tag">Дашборды</span></div>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-num">02</div>
+        <span class="service-icon">◇</span>
+        <h3 class="service-name">Telegram Боты и Мини-приложения</h3>
+        <p class="service-desc">Мощные боты, которые работают пока вы спите. Сбор лидов, общение с клиентами, приём оплат, каталоги и полноценные мини-приложения — там, где уже есть ваша аудитория.</p>
+        <div class="service-tags"><span class="tag">Лид-боты</span><span class="tag">Мини-приложения</span><span class="tag">Оплаты</span><span class="tag">CRM-боты</span></div>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card reveal">
+        <div class="service-num">03</div>
+        <span class="service-icon">◇</span>
+        <h3 class="service-name">ИИ Агенты</h3>
+        <p class="service-desc">Интеллектуальные агенты, которые думают и действуют. От фабрик контента до менеджеров по продажам 24/7 — мы создаём ИИ-работников, которые берут на себя рутину вашей команды.</p>
+        <div class="service-tags"><span class="tag">Контент-агенты</span><span class="tag">Продажи</span><span class="tag">Исследования</span><span class="tag">Мульти-агент</span></div>
+        <span class="service-arrow">↗</span>
+      </div>
+      <div class="service-card reveal reveal-delay-1">
+        <div class="service-num">04</div>
+        <span class="service-icon">◇</span>
+        <h3 class="service-name">Автоматизация бизнеса</h3>
+        <p class="service-desc">Картируем ваши процессы и устраняем всё, что не требует участия человека. CRM-автоматизация, отчётность, уведомления, интеграции — ваш бизнес работает быстрее и без узких мест.</p>
+        <div class="service-tags"><span class="tag">Процессы</span><span class="tag">Интеграции</span><span class="tag">Отчётность</span><span class="tag">CRM</span></div>
+        <span class="service-arrow">↗</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── WHY ── -->
+<section id="why">
+  <div class="section-inner">
+    <div class="section-label reveal">Почему ÆFLOW</div>
+    <h2 class="section-title reveal reveal-delay-1">Создано иначе,<br><em>по замыслу</em></h2>
+    <div class="why-grid">
+      <div class="why-left reveal reveal-delay-2">
+        <p class="big-text">
+          Большинство агентств предлагают <strong>шаблоны, замаскированные под решения.</strong>
+          ÆFLOW создаёт системы, которые <strong>думают, масштабируются и растут</strong>
+          в ценности с течением времени. Мы не просто строим — мы создаём
+          инфраструктуру роста для бизнесов, которые отказываются быть средними.
+          <br><br>
+          Каждый проект начинается с <strong>вашей бизнес-логики</strong> — не с готового стека.
+          Результат — технология, которая подходит вашему делу как костюм на заказ.
+        </p>
+      </div>
+      <div class="why-benefits">
+        <div class="benefit reveal reveal-delay-1">
+          <span class="benefit-num">01</span>
+          <div class="benefit-content">
+            <h3>ИИ в основе, не надстройке</h3>
+            <p>Каждое решение строится с интеллектуальной автоматизацией в ядре. Не прикручено сверху — встроено с первого дня. Ваши системы учатся и улучшаются.</p>
+          </div>
+        </div>
+        <div class="benefit reveal reveal-delay-2">
+          <span class="benefit-num">02</span>
+          <div class="benefit-content">
+            <h3>Владение, не зависимость</h3>
+            <p>Вы получаете полный исходный код, документацию и контроль. Никаких подписок на нас. Никакой привязки. Ваше решение принадлежит только вам.</p>
+          </div>
+        </div>
+        <div class="benefit reveal reveal-delay-3">
+          <span class="benefit-num">03</span>
+          <div class="benefit-content">
+            <h3>Скорость без компромиссов</h3>
+            <p>Быстрые циклы разработки без срезания углов качества. Большинство проектов — за 1–3 недели. Потому что ваше время имеет реальную ценность.</p>
+          </div>
+        </div>
+        <div class="benefit reveal reveal-delay-4">
+          <span class="benefit-num">04</span>
+          <div class="benefit-content">
+            <h3>Фокус на результате</h3>
+            <p>Каждая функция оценивается по одному критерию: приносит ли она доход или сокращает расходы? Мы строим то, что двигает иглу — ничего лишнего.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── STATS ── -->
+<div class="stats-bar">
+  <div class="stats-inner">
+    <div class="stat reveal">
+      <div class="stat-num">1–3</div>
+      <div class="stat-label">Недели на<br>разработку</div>
+    </div>
+    <div class="stat reveal reveal-delay-1">
+      <div class="stat-num">100%</div>
+      <div class="stat-label">Исходный код<br>в вашей собственности</div>
+    </div>
+    <div class="stat reveal reveal-delay-2">
+      <div class="stat-num">24/7</div>
+      <div class="stat-label">Работа<br>ИИ агентов</div>
+    </div>
+    <div class="stat reveal reveal-delay-3">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Возможности<br>для масштабирования</div>
+    </div>
+  </div>
+</div>
+
+<!-- ── CASES ── -->
+<section id="cases">
+  <div class="section-inner">
+    <div class="section-label reveal">Избранные работы</div>
+    <h2 class="section-title reveal reveal-delay-1">Кейсы<br><em>наших проектов</em></h2>
+    <div class="cases-grid">
+      <div class="case-card empty reveal">
+        <div class="case-empty-icon">◇</div>
+        <div class="case-empty-text">Кейс<br>Скоро</div>
+      </div>
+      <div class="case-card empty reveal reveal-delay-1">
+        <div class="case-empty-icon">◇</div>
+        <div class="case-empty-text">Кейс<br>Скоро</div>
+      </div>
+      <div class="case-card empty reveal reveal-delay-2">
+        <div class="case-empty-icon">◇</div>
+        <div class="case-empty-text">Кейс<br>Скоро</div>
+      </div>
+    </div>
+    <p class="cases-note reveal">Первые проекты в работе — <span>кейсы документируются</span>. Скоро здесь появятся результаты.</p>
+  </div>
+</section>
+
+<!-- ── PROCESS ── -->
+<section id="process">
+  <div class="section-inner">
+    <div class="section-label reveal">Как мы работаем</div>
+    <h2 class="section-title reveal reveal-delay-1">Процесс<br><em>ÆFLOW</em></h2>
+    <div class="process-steps">
+      <div class="step reveal" data-num="1">
+        <div class="step-num">Шаг 01</div>
+        <h3>Знакомство</h3>
+        <p>Начинаем с вашего бизнеса — цели, задачи, текущая ситуация. Без шаблонов, без предположений. Только слушаем и находим реальную возможность.</p>
+      </div>
+      <div class="step reveal reveal-delay-1" data-num="2">
+        <div class="step-num">Шаг 02</div>
+        <h3>Архитектура</h3>
+        <p>Проектируем решение — что строим, какой стек, какие сроки. Вы согласовываете всё до написания единой строки кода.</p>
+      </div>
+      <div class="step reveal reveal-delay-2" data-num="3">
+        <div class="step-num">Шаг 03</div>
+        <h3>Разработка</h3>
+        <p>Быстрая разработка с постоянными апдейтами. Вы видите прогресс в реальном времени и можете влиять на направление на каждом этапе.</p>
+      </div>
+      <div class="step reveal reveal-delay-3" data-num="4">
+        <div class="step-num">Шаг 04</div>
+        <h3>Запуск и передача</h3>
+        <p>Деплой, тестирование, документация, обучение. Вы получаете полное владение всем — код, аккаунты, доступы. Никаких условий.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── CONTACT ── -->
+<section id="contact">
+  <div class="contact-inner">
+    <div class="contact-left">
+      <div class="section-label reveal">Контакты</div>
+      <h2 class="section-title reveal reveal-delay-1">Давайте создадим<br><em>что-то особенное</em></h2>
+      <p class="reveal reveal-delay-2">Готовы начать? Свяжитесь через Telegram — это самый быстрый способ. Расскажите что строите, и мы ответим в течение нескольких часов.</p>
+      <div class="contact-links">
+
+        <!-- Telegram -->
+        <a href="https://t.me/tdv_al" target="_blank" class="contact-link reveal reveal-delay-2">
+          <span class="contact-link-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/>
+            </svg>
+          </span>
+          <div class="contact-link-text">
+            <div class="contact-link-label">Telegram</div>
+            <div class="contact-link-value">@tdv_al</div>
+          </div>
+          <span class="contact-link-arrow">→</span>
+        </a>
+
+        <!-- GitHub -->
+        <a href="#" class="contact-link reveal reveal-delay-3" id="githubLink">
+          <span class="contact-link-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.302 24 12c0-6.627-5.373-12-12-12z"/>
+            </svg>
+          </span>
+          <div class="contact-link-text">
+            <div class="contact-link-label">GitHub</div>
+            <div class="contact-link-value">Скоро</div>
+          </div>
+          <span class="contact-link-arrow">→</span>
+        </a>
+
+        <!-- Instagram -->
+        <a href="#" class="contact-link reveal reveal-delay-4" id="instaLink">
+          <span class="contact-link-icon">
+            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+              <path d="M12 2.163c3.204 0 3.584.012 4.85.07 3.252.148 4.771 1.691 4.919 4.919.058 1.265.069 1.645.069 4.849 0 3.205-.012 3.584-.069 4.849-.149 3.225-1.664 4.771-4.919 4.919-1.266.058-1.644.07-4.85.07-3.204 0-3.584-.012-4.849-.07-3.26-.149-4.771-1.699-4.919-4.92-.058-1.265-.07-1.644-.07-4.849 0-3.204.013-3.583.07-4.849.149-3.227 1.664-4.771 4.919-4.919 1.266-.057 1.645-.069 4.849-.069zM12 0C8.741 0 8.333.014 7.053.072 2.695.272.273 2.69.073 7.052.014 8.333 0 8.741 0 12c0 3.259.014 3.668.072 4.948.2 4.358 2.618 6.78 6.98 6.98C8.333 23.986 8.741 24 12 24c3.259 0 3.668-.014 4.948-.072 4.354-.2 6.782-2.618 6.979-6.98.059-1.28.073-1.689.073-4.948 0-3.259-.014-3.667-.072-4.947-.196-4.354-2.617-6.78-6.979-6.98C15.668.014 15.259 0 12 0zm0 5.838a6.162 6.162 0 1 0 0 12.324 6.162 6.162 0 0 0 0-12.324zM12 16a4 4 0 1 1 0-8 4 4 0 0 1 0 8zm6.406-11.845a1.44 1.44 0 1 0 0 2.881 1.44 1.44 0 0 0 0-2.881z"/>
+            </svg>
+          </span>
+          <div class="contact-link-text">
+            <div class="contact-link-label">Instagram</div>
+            <div class="contact-link-value">Скоро</div>
+          </div>
+          <span class="contact-link-arrow">→</span>
+        </a>
+
+      </div>
+    </div>
+
+    <!-- Quick message form -->
+    <div class="reveal reveal-delay-2">
+      <form class="contact-form" id="contactForm">
+        <div class="form-group">
+          <label class="form-label">Ваше имя</label>
+          <input type="text" class="form-input" name="from_name" placeholder="Иван Петров" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Telegram или Email</label>
+          <input type="text" class="form-input" name="contact" placeholder="@username или email" required>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Сообщение</label>
+          <textarea class="form-input" name="message" placeholder="Опишите вашу задачу..."></textarea>
+        </div>
+        <button type="submit" class="form-submit" id="submitBtn">Отправить →</button>
+        <div class="form-msg" id="formMsg">✓ Сообщение отправлено — свяжемся скоро!</div>
+      </form>
+    </div>
+  </div>
+</section>
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo"><span>Æ</span>FLOW</div>
+    <div class="footer-copy">© 2026 ÆFLOW — Все права защищены</div>
+    <ul class="footer-links">
+      <li><a href="#services">Услуги</a></li>
+      <li><a href="#cases">Работы</a></li>
+      <li><a href="#contact">Контакты</a></li>
+    </ul>
+  </div>
+</footer>
+
+<script>
+/* ─── EmailJS Setup ───────────────────────────────────────────────────
+   1. Зайдите на emailjs.com → создайте аккаунт
+   2. Add Email Service → подключите tadtayi@mail.ru
+   3. Email Templates → создайте шаблон (переменные: from_name, contact, message)
+   4. Account → API Keys → скопируйте Public Key
+   5. Замените значения ниже:
+────────────────────────────────────────────────────────────────────── */
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';   // ← сюда
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';   // ← сюда
+const EMAILJS_TEMPLATE_ID = 'YOUR_TEMPLATE_ID';  // ← сюда
+
+(function(){ emailjs.init(EMAILJS_PUBLIC_KEY); })();
+
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+(function animateRing(){
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+})();
+document.querySelectorAll('a, button').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+    ring.style.transform = 'translate(-50%, -50%) scale(1.5)';
+    ring.style.borderColor = 'rgba(201,169,110,0.9)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+    ring.style.transform = 'translate(-50%, -50%) scale(1)';
+    ring.style.borderColor = 'rgba(201,169,110,0.5)';
+  });
+});
+
+// Navbar scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 60);
+});
+
+// Scroll reveal
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+// Hero parallax
+const heroTitle = document.querySelector('.hero-title');
+const heroSub   = document.querySelector('.hero-subtitle');
+window.addEventListener('scroll', () => {
+  const y = window.scrollY;
+  if(heroTitle) heroTitle.style.transform = `translateY(${y * 0.22}px)`;
+  if(heroSub)   heroSub.style.transform   = `translateY(${y * 0.12}px)`;
+});
+
+// Contact form submit
+document.getElementById('contactForm').addEventListener('submit', async function(e) {
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  const msg = document.getElementById('formMsg');
+  btn.textContent = 'Отправка...';
+  btn.disabled = true;
+  try {
+    await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, this);
+    btn.style.display = 'none';
+    msg.style.display = 'block';
+    this.reset();
+  } catch(err) {
+    btn.textContent = 'Ошибка — попробуйте снова';
+    btn.disabled = false;
+    console.error('EmailJS error:', err);
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Начать проект — ÆFLOW</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Tenor+Sans&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+:root {
+  --black: #080808;
+  --white: #f5f3ee;
+  --gold: #c9a96e;
+  --gold-dim: #7a6340;
+  --gray-light: #3d3d3d;
+  --text-muted: #6b6b6b;
+  --text-dim: #444;
+  --border: rgba(201,169,110,0.15);
+  --border-strong: rgba(201,169,110,0.35);
+  --font-display: 'Cormorant Garamond', serif;
+  --font-sans: 'Tenor Sans', sans-serif;
+  --font-mono: 'DM Mono', monospace;
+}
+
+html { scroll-behavior: smooth; }
+body { background: var(--black); color: var(--white); font-family: var(--font-sans); overflow-x: hidden; cursor: none; min-height: 100vh; }
+
+/* Cursor */
+.cursor { position: fixed; width: 8px; height: 8px; background: var(--gold); border-radius: 50%; pointer-events: none; z-index: 9999; transform: translate(-50%, -50%); transition: transform 0.1s ease; }
+.cursor-ring { position: fixed; width: 32px; height: 32px; border: 1px solid rgba(201,169,110,0.5); border-radius: 50%; pointer-events: none; z-index: 9998; transform: translate(-50%, -50%); transition: all 0.18s ease; }
+
+/* Noise */
+body::before { content: ''; position: fixed; inset: 0; background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E"); pointer-events: none; z-index: 1; opacity: 0.4; }
+
+/* ── NAV ── */
+nav { position: fixed; top: 0; left: 0; right: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; padding: 1.8rem 4rem; background: rgba(8,8,8,0.94); backdrop-filter: blur(20px); border-bottom: 1px solid var(--border); }
+.nav-logo { font-family: var(--font-display); font-size: 2.4rem; font-weight: 400; letter-spacing: 0.15em; color: var(--white); text-decoration: none; line-height: 1; }
+.nav-logo .ae { color: var(--gold); font-style: italic; }
+.nav-back { font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); text-decoration: none; display: flex; align-items: center; gap: 0.5rem; transition: color 0.3s; }
+.nav-back::before { content: '←'; transition: transform 0.3s; }
+.nav-back:hover { color: var(--gold); }
+.nav-back:hover::before { transform: translateX(-4px); }
+
+/* ── PAGE HEADER ── */
+.page-header { padding: 12rem 4rem 5rem; position: relative; overflow: hidden; border-bottom: 1px solid var(--border); }
+.page-header-bg { position: absolute; inset: 0; background: repeating-linear-gradient(90deg, rgba(201,169,110,0.02) 0px, rgba(201,169,110,0.02) 1px, transparent 1px, transparent 80px); pointer-events: none; }
+.page-header-bg::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to right, var(--black) 0%, transparent 40%, transparent 60%, var(--black) 100%); }
+.header-label { font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; display: flex; align-items: center; gap: 1rem; }
+.header-label::before { content: ''; display: inline-block; width: 30px; height: 1px; background: var(--gold); }
+.page-title { font-family: var(--font-display); font-size: clamp(3.5rem, 7vw, 7.5rem); font-weight: 300; line-height: 0.95; letter-spacing: -0.01em; position: relative; z-index: 2; }
+.page-title em { font-style: italic; color: var(--gold); }
+.page-subtitle { font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); margin-top: 2rem; line-height: 1.8; max-width: 500px; position: relative; z-index: 2; }
+
+/* ── MAIN LAYOUT ── */
+.order-layout { max-width: 1400px; margin: 0 auto; padding: 6rem 4rem; display: grid; grid-template-columns: 1fr 380px; gap: 6rem; align-items: start; }
+
+/* ── FORM ── */
+.order-form { display: flex; flex-direction: column; gap: 4rem; }
+
+/* Step */
+.form-step { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.form-step.visible { opacity: 1; transform: translateY(0); }
+.step-header { display: flex; align-items: baseline; gap: 1.5rem; margin-bottom: 2.5rem; padding-bottom: 1.5rem; border-bottom: 1px solid var(--border); }
+.step-num { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; color: var(--gold); }
+.step-title { font-family: var(--font-display); font-size: 2rem; font-weight: 300; }
+
+/* Work type selector */
+.work-types { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.8rem; }
+.work-type { border: 1px solid var(--border); padding: 1.2rem; cursor: none; transition: all 0.25s ease; text-align: center; user-select: none; }
+.work-type:hover { border-color: var(--border-strong); background: rgba(201,169,110,0.03); }
+.work-type.selected { border-color: var(--gold); background: rgba(201,169,110,0.08); }
+.work-type-icon { font-size: 1.4rem; display: block; margin-bottom: 0.6rem; color: var(--gold); opacity: 0.6; }
+.work-type.selected .work-type-icon { opacity: 1; }
+.work-type-name { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); transition: color 0.25s; }
+.work-type.selected .work-type-name { color: var(--gold); }
+
+/* Options row (budget, timeline) */
+.options-row { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.option-btn { border: 1px solid var(--border); padding: 0.65rem 1.2rem; cursor: none; font-family: var(--font-mono); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); transition: all 0.25s ease; user-select: none; }
+.option-btn:hover { border-color: var(--border-strong); color: var(--white); }
+.option-btn.selected { border-color: var(--gold); color: var(--gold); background: rgba(201,169,110,0.06); }
+
+/* Form fields */
+.fields-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 2rem; }
+.field-group { display: flex; flex-direction: column; gap: 0.5rem; margin-bottom: 2rem; }
+.field-group.full { grid-column: 1 / -1; }
+.field-label { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--gold-dim); }
+.field-hint { font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.1em; color: var(--text-dim); margin-top: 0.2rem; }
+.field-input { background: transparent; border: none; border-bottom: 1px solid var(--gray-light); color: var(--white); font-family: var(--font-sans); font-size: 0.9rem; padding: 0.8rem 0; outline: none; transition: border-color 0.3s; width: 100%; }
+.field-input:focus { border-color: var(--gold); }
+.field-input::placeholder { color: var(--text-dim); font-size: 0.85rem; }
+textarea.field-input { resize: none; min-height: 100px; line-height: 1.7; }
+
+/* Submit */
+.form-submit-area { display: flex; flex-direction: column; gap: 1.5rem; padding-top: 1rem; }
+.submit-note { font-family: var(--font-mono); font-size: 0.62rem; letter-spacing: 0.12em; color: var(--text-dim); line-height: 1.7; }
+.submit-note span { color: var(--gold); }
+.submit-buttons { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+.btn-submit { background: var(--gold); color: var(--black); font-family: var(--font-mono); font-size: 0.72rem; letter-spacing: 0.18em; text-transform: uppercase; padding: 1.1rem 2.5rem; border: none; cursor: none; transition: all 0.3s ease; }
+.btn-submit:hover { background: var(--white); }
+.btn-submit:disabled { opacity: 0.5; cursor: default; }
+.btn-wa { background: transparent; color: #25d366; border: 1px solid rgba(37,211,102,0.3); font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; padding: 1.1rem 2rem; cursor: none; transition: all 0.3s ease; display: flex; align-items: center; gap: 0.6rem; text-decoration: none; }
+.btn-wa:hover { background: rgba(37,211,102,0.08); border-color: rgba(37,211,102,0.6); }
+.wa-icon { width: 16px; height: 16px; fill: currentColor; }
+
+/* ── SUCCESS STATE ── */
+.success-state { display: none; text-align: center; padding: 4rem 2rem; }
+.success-icon { font-family: var(--font-display); font-size: 5rem; color: var(--gold); opacity: 0.6; margin-bottom: 2rem; }
+.success-title { font-family: var(--font-display); font-size: 3rem; font-weight: 300; margin-bottom: 1rem; }
+.success-title em { font-style: italic; color: var(--gold); }
+.success-text { font-family: var(--font-mono); font-size: 0.7rem; letter-spacing: 0.12em; color: var(--text-muted); line-height: 1.9; margin-bottom: 2.5rem; }
+.btn-back { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--border-strong); padding: 0.8rem 2rem; text-decoration: none; transition: all 0.3s; }
+.btn-back:hover { background: var(--gold); color: var(--black); }
+
+/* ── SIDEBAR ── */
+.sidebar { position: sticky; top: 8rem; display: flex; flex-direction: column; gap: 2rem; }
+.sidebar-card { border: 1px solid var(--border); padding: 2rem; }
+.sidebar-card-title { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+.sidebar-contact { display: flex; flex-direction: column; gap: 1rem; }
+.s-contact-item { display: flex; align-items: center; gap: 1rem; text-decoration: none; color: var(--white); transition: all 0.25s; padding: 0.5rem 0; border-bottom: 1px solid rgba(201,169,110,0.06); }
+.s-contact-item:last-child { border-bottom: none; }
+.s-contact-item:hover { padding-left: 0.4rem; }
+.s-contact-icon { width: 18px; height: 18px; color: var(--gold); opacity: 0.7; flex-shrink: 0; }
+.s-contact-icon svg { width: 100%; height: 100%; fill: currentColor; }
+.s-contact-label { font-family: var(--font-mono); font-size: 0.55rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-muted); }
+.s-contact-value { font-family: var(--font-display); font-size: 1rem; font-weight: 300; }
+.sidebar-promise { display: flex; flex-direction: column; gap: 0.8rem; }
+.promise-item { display: flex; align-items: flex-start; gap: 0.8rem; }
+.promise-check { color: var(--gold); font-size: 0.8rem; margin-top: 0.1rem; flex-shrink: 0; }
+.promise-text { font-size: 0.78rem; color: var(--text-muted); line-height: 1.7; }
+.sidebar-tagline { font-family: var(--font-display); font-size: 1.5rem; font-weight: 300; font-style: italic; color: var(--gold); opacity: 0.5; text-align: center; padding: 1rem 0; }
+
+/* ── FOOTER ── */
+footer { border-top: 1px solid var(--border); position: relative; z-index: 2; margin-top: 4rem; }
+.footer-inner { max-width: 1400px; margin: 0 auto; padding: 2.5rem 4rem; display: flex; align-items: center; justify-content: space-between; }
+.footer-logo { font-family: var(--font-display); font-size: 1.4rem; font-weight: 400; letter-spacing: 0.15em; color: var(--text-muted); }
+.footer-logo span { color: var(--gold); font-style: italic; }
+.footer-copy { font-family: var(--font-mono); font-size: 0.6rem; letter-spacing: 0.12em; color: var(--text-dim); }
+
+/* ── REVEAL ── */
+.reveal { opacity: 0; transform: translateY(30px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: translateY(0); }
+.reveal-d1 { transition-delay: 0.1s; }
+.reveal-d2 { transition-delay: 0.2s; }
+
+@keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+/* ── MOBILE ── */
+@media (max-width: 1000px) {
+  nav { padding: 1.2rem 1.5rem; }
+  .page-header { padding: 9rem 1.5rem 3rem; }
+  .order-layout { grid-template-columns: 1fr; gap: 3rem; padding: 4rem 1.5rem; }
+  .sidebar { position: static; }
+  .work-types { grid-template-columns: repeat(2,1fr); }
+  .fields-grid { grid-template-columns: 1fr; }
+  .field-group.full { grid-column: 1; }
+  .footer-inner { flex-direction: column; gap: 1rem; text-align: center; padding: 2rem 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- ── NAV ── -->
+<nav>
+  <a href="index.html" class="nav-logo"><span class="ae">Æ</span>FLOW</a>
+  <a href="index.html" class="nav-back">На главную</a>
+</nav>
+
+<!-- ── PAGE HEADER ── -->
+<div class="page-header">
+  <div class="page-header-bg"></div>
+  <div class="header-label reveal">Новый проект</div>
+  <h1 class="page-title reveal reveal-d1">
+    Расскажите<br>о своём<br><em>проекте</em>
+  </h1>
+  <p class="page-subtitle reveal reveal-d2">
+    Заполните форму — и мы свяжемся с вами в течение нескольких часов. Без лишних формальностей.
+  </p>
+</div>
+
+<!-- ── MAIN LAYOUT ── -->
+<div class="order-layout">
+
+  <!-- FORM -->
+  <div>
+    <form id="orderForm">
+      <input type="hidden" name="work_types_hidden" id="workTypesHidden">
+      <input type="hidden" name="timeline_hidden" id="timelineHidden">
+      <input type="hidden" name="budget_hidden" id="budgetHidden">
+
+      <div class="order-form">
+
+        <!-- Step 1: Work type -->
+        <div class="form-step" data-step="1">
+          <div class="step-header">
+            <span class="step-num">01</span>
+            <h2 class="step-title">Что создаём?</h2>
+          </div>
+          <div class="work-types">
+            <div class="work-type" data-value="Сайт">
+              <span class="work-type-icon">◇</span>
+              <span class="work-type-name">Сайт</span>
+            </div>
+            <div class="work-type" data-value="Telegram Бот">
+              <span class="work-type-icon">◇</span>
+              <span class="work-type-name">Telegram Бот</span>
+            </div>
+            <div class="work-type" data-value="Мини-приложение">
+              <span class="work-type-icon">◇</span>
+              <span class="work-type-name">Мини-приложение</span>
+            </div>
+            <div class="work-type" data-value="ИИ Агент">
+              <span class="work-type-icon">◇</span>
+              <span class="work-type-name">ИИ Агент</span>
+            </div>
+            <div class="work-type" data-value="Автоматизация">
+              <span class="work-type-icon">◇</span>
+              <span class="work-type-name">Автоматизация</span>
+            </div>
+            <div class="work-type" data-value="Другое">
+              <span class="work-type-icon">◇</span>
+              <span class="work-type-name">Другое</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Project details -->
+        <div class="form-step" data-step="2">
+          <div class="step-header">
+            <span class="step-num">02</span>
+            <h2 class="step-title">О проекте</h2>
+          </div>
+          <div class="fields-grid">
+            <div class="field-group full">
+              <label class="field-label">Ниша / Сфера бизнеса</label>
+              <input type="text" class="field-input" name="niche" placeholder="Например: строительство, e-commerce, медицина...">
+            </div>
+            <div class="field-group full">
+              <label class="field-label">Описание проекта</label>
+              <textarea class="field-input" name="description" placeholder="Опишите задачу, цели, что уже есть и что нужно сделать..."></textarea>
+            </div>
+          </div>
+
+          <div class="step-header" style="margin-top: 1rem;">
+            <span class="step-num">—</span>
+            <h3 class="step-title" style="font-size: 1.4rem;">Примерные сроки</h3>
+          </div>
+          <div class="options-row" style="margin-bottom: 2.5rem;">
+            <div class="option-btn" data-group="timeline" data-value="Срочно (до 1 недели)">Срочно (до 1 нед.)</div>
+            <div class="option-btn" data-group="timeline" data-value="2–4 недели">2–4 недели</div>
+            <div class="option-btn" data-group="timeline" data-value="1–3 месяца">1–3 месяца</div>
+            <div class="option-btn" data-group="timeline" data-value="Не срочно">Не срочно</div>
+          </div>
+
+          <div class="step-header">
+            <span class="step-num">—</span>
+            <h3 class="step-title" style="font-size: 1.4rem;">Примерный бюджет</h3>
+          </div>
+          <div class="options-row">
+            <div class="option-btn" data-group="budget" data-value="до $300">до $300</div>
+            <div class="option-btn" data-group="budget" data-value="$300 – $1 000">$300 – $1 000</div>
+            <div class="option-btn" data-group="budget" data-value="$1 000 – $3 000">$1 000 – $3 000</div>
+            <div class="option-btn" data-group="budget" data-value="$3 000+">$3 000+</div>
+            <div class="option-btn" data-group="budget" data-value="Обсудим">Обсудим</div>
+          </div>
+        </div>
+
+        <!-- Step 3: Contacts -->
+        <div class="form-step" data-step="3">
+          <div class="step-header">
+            <span class="step-num">03</span>
+            <h2 class="step-title">Как связаться?</h2>
+          </div>
+          <div class="fields-grid">
+            <div class="field-group full">
+              <label class="field-label">Ваше имя *</label>
+              <input type="text" class="field-input" name="name" placeholder="Иван Петров" required>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Telegram</label>
+              <input type="text" class="field-input" name="telegram" placeholder="@username">
+            </div>
+            <div class="field-group">
+              <label class="field-label">WhatsApp</label>
+              <input type="text" class="field-input" name="whatsapp" placeholder="+7 999 000 00 00">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Email</label>
+              <input type="email" class="field-input" name="email" placeholder="ivan@example.com">
+            </div>
+            <div class="field-group">
+              <label class="field-label">Телефон</label>
+              <input type="tel" class="field-input" name="phone" placeholder="+7 999 000 00 00">
+            </div>
+          </div>
+          <p style="font-family: var(--font-mono); font-size: 0.58rem; letter-spacing: 0.1em; color: var(--text-dim); margin-top: -1rem; margin-bottom: 2rem;">* Заполните хотя бы один способ связи</p>
+        </div>
+
+        <!-- Submit -->
+        <div class="form-step" data-step="4">
+          <div class="form-submit-area">
+            <p class="submit-note">
+              После отправки заявка поступит сразу на <span>почту</span> и в <span>WhatsApp</span>.<br>
+              Ответим в течение нескольких часов в рабочее время.
+            </p>
+            <div class="submit-buttons">
+              <button type="submit" class="btn-submit" id="submitBtn">Отправить заявку</button>
+              <a href="#" class="btn-wa" id="waBtn" target="_blank">
+                <svg class="wa-icon" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                WhatsApp
+              </a>
+            </div>
+          </div>
+        </div>
+
+      </div><!-- /order-form -->
+    </form>
+
+    <!-- Success state -->
+    <div class="success-state" id="successState">
+      <div class="success-icon">◇</div>
+      <h2 class="success-title">Заявка<br><em>получена!</em></h2>
+      <p class="success-text">
+        Мы уже получили ваш запрос и свяжемся<br>
+        в ближайшие несколько часов.<br><br>
+        Также можете написать напрямую в Telegram — <span style="color: var(--gold);">@tdv_al</span>
+      </p>
+      <a href="index.html" class="btn-back">← На главную</a>
+    </div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-card reveal">
+      <div class="sidebar-card-title">Связаться напрямую</div>
+      <div class="sidebar-contact">
+        <a href="https://t.me/tdv_al" target="_blank" class="s-contact-item">
+          <span class="s-contact-icon">
+            <svg viewBox="0 0 24 24"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>
+          </span>
+          <div>
+            <div class="s-contact-label">Telegram</div>
+            <div class="s-contact-value">@tdv_al</div>
+          </div>
+        </a>
+        <a href="https://wa.me/79675015617" target="_blank" class="s-contact-item" style="color: var(--white);">
+          <span class="s-contact-icon" style="color: #25d366;">
+            <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+          </span>
+          <div>
+            <div class="s-contact-label">WhatsApp</div>
+            <div class="s-contact-value">+7 967 501 56 17</div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <div class="sidebar-card reveal reveal-d1">
+      <div class="sidebar-card-title">Наши обещания</div>
+      <div class="sidebar-promise">
+        <div class="promise-item">
+          <span class="promise-check">◇</span>
+          <p class="promise-text">Ответим в течение нескольких часов</p>
+        </div>
+        <div class="promise-item">
+          <span class="promise-check">◇</span>
+          <p class="promise-text">Бесплатная консультация по проекту</p>
+        </div>
+        <div class="promise-item">
+          <span class="promise-check">◇</span>
+          <p class="promise-text">Полный исходный код остаётся у вас</p>
+        </div>
+        <div class="promise-item">
+          <span class="promise-check">◇</span>
+          <p class="promise-text">Никакой привязки — только результат</p>
+        </div>
+        <div class="promise-item">
+          <span class="promise-check">◇</span>
+          <p class="promise-text">1–3 недели от идеи до запуска</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="sidebar-tagline reveal reveal-d2">Build the Future Flow</div>
+  </aside>
+
+</div><!-- /order-layout -->
+
+<!-- ── FOOTER ── -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-logo"><span>Æ</span>FLOW</div>
+    <div class="footer-copy">© 2026 ÆFLOW — Все права защищены</div>
+  </div>
+</footer>
+
+<script>
+/* ─── EmailJS Setup ───────────────────────────────────────────────────
+   Замените значения на свои из emailjs.com
+   Шаблон письма должен содержать переменные:
+   name, work_types_hidden, niche, description,
+   timeline_hidden, budget_hidden,
+   telegram, whatsapp, email, phone
+────────────────────────────────────────────────────────────────────── */
+const EMAILJS_PUBLIC_KEY  = 'YOUR_PUBLIC_KEY';
+const EMAILJS_SERVICE_ID  = 'YOUR_SERVICE_ID';
+const EMAILJS_TEMPLATE_ID = 'YOUR_ORDER_TEMPLATE_ID';
+
+(function(){ emailjs.init(EMAILJS_PUBLIC_KEY); })();
+
+// Custom cursor
+const cursor = document.getElementById('cursor');
+const ring   = document.getElementById('cursorRing');
+let mx = 0, my = 0, rx = 0, ry = 0;
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursor.style.left = mx + 'px'; cursor.style.top = my + 'px';
+});
+(function animateRing(){
+  rx += (mx - rx) * 0.12; ry += (my - ry) * 0.12;
+  ring.style.left = rx + 'px'; ring.style.top = ry + 'px';
+  requestAnimationFrame(animateRing);
+})();
+document.querySelectorAll('a, button, .work-type, .option-btn').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(2)';
+    ring.style.transform = 'translate(-50%, -50%) scale(1.5)';
+  });
+  el.addEventListener('mouseleave', () => {
+    cursor.style.transform = 'translate(-50%, -50%) scale(1)';
+    ring.style.transform = 'translate(-50%, -50%) scale(1)';
+  });
+});
+
+// Reveal animation
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if(e.isIntersecting) e.target.classList.add('visible'); });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal, .form-step').forEach(el => observer.observe(el));
+
+// Multi-select work types
+const selectedWorkTypes = new Set();
+document.querySelectorAll('.work-type').forEach(el => {
+  el.addEventListener('click', () => {
+    const val = el.dataset.value;
+    if(selectedWorkTypes.has(val)){
+      selectedWorkTypes.delete(val);
+      el.classList.remove('selected');
+    } else {
+      selectedWorkTypes.add(val);
+      el.classList.add('selected');
+    }
+    document.getElementById('workTypesHidden').value = [...selectedWorkTypes].join(', ');
+  });
+});
+
+// Single-select option buttons (timeline, budget)
+document.querySelectorAll('.option-btn').forEach(el => {
+  el.addEventListener('click', () => {
+    const group = el.dataset.group;
+    document.querySelectorAll(`.option-btn[data-group="${group}"]`).forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    document.getElementById(group + 'Hidden').value = el.dataset.value;
+  });
+});
+
+// Build WhatsApp message from form
+function buildWaMessage(){
+  const name     = document.querySelector('[name="name"]').value || '—';
+  const types    = document.getElementById('workTypesHidden').value || '—';
+  const niche    = document.querySelector('[name="niche"]').value || '—';
+  const desc     = document.querySelector('[name="description"]').value || '—';
+  const timeline = document.getElementById('timelineHidden').value || '—';
+  const budget   = document.getElementById('budgetHidden').value || '—';
+  const tg       = document.querySelector('[name="telegram"]').value || '—';
+  const wa       = document.querySelector('[name="whatsapp"]').value || '—';
+  const email    = document.querySelector('[name="email"]').value || '—';
+  const phone    = document.querySelector('[name="phone"]').value || '—';
+
+  return `🔥 Новая заявка с сайта ÆFLOW\n\n` +
+    `👤 Имя: ${name}\n` +
+    `🛠 Тип работы: ${types}\n` +
+    `🏢 Ниша: ${niche}\n` +
+    `📋 Описание: ${desc}\n` +
+    `⏱ Сроки: ${timeline}\n` +
+    `💰 Бюджет: ${budget}\n\n` +
+    `📞 Контакты:\n` +
+    `  Telegram: ${tg}\n` +
+    `  WhatsApp: ${wa}\n` +
+    `  Email: ${email}\n` +
+    `  Телефон: ${phone}`;
+}
+
+// Update WhatsApp button on any input change
+document.getElementById('orderForm').addEventListener('input', () => {
+  const msg = encodeURIComponent(buildWaMessage());
+  document.getElementById('waBtn').href = `https://wa.me/79675015617?text=${msg}`;
+});
+
+// Form submit
+document.getElementById('orderForm').addEventListener('submit', async function(e){
+  e.preventDefault();
+  const btn = document.getElementById('submitBtn');
+  btn.textContent = 'Отправка...';
+  btn.disabled = true;
+
+  // Update WhatsApp link with latest data
+  const msg = encodeURIComponent(buildWaMessage());
+  document.getElementById('waBtn').href = `https://wa.me/79675015617?text=${msg}`;
+
+  try {
+    await emailjs.sendForm(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, this);
+    // Show success
+    document.getElementById('orderForm').style.display = 'none';
+    const success = document.getElementById('successState');
+    success.style.display = 'block';
+    success.style.animation = 'fadeIn 0.8s ease forwards';
+  } catch(err){
+    btn.textContent = 'Ошибка. Попробуйте снова';
+    btn.disabled = false;
+    console.error('EmailJS error:', err);
+    // Still open WhatsApp as fallback
+    window.open(`https://wa.me/79675015617?text=${msg}`, '_blank');
+  }
+});
+</script>
+</body>
+</html>
